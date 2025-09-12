@@ -1,42 +1,43 @@
-"use client";
+'use client'
 
-import Image from "next/image";
-import { ShoppingCart } from "lucide-react";
-import { redirect } from "next/navigation";
-import { Product, ProductCardProps } from "@/types";
+import Image from 'next/image'
+import { ShoppingCart } from 'lucide-react'
+import { redirect } from 'next/navigation'
+
+import { ProductCardProps } from '@/types'
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const handleBuyProduct = async () => {
-    const { id: productId, price, stripe_price_id: stripePriceId } = product;
+    const { id: productId, price, stripe_price_id: stripePriceId } = product
 
-    const response = await fetch("/api/checkout-session", {
-      method: "POST",
+    const response = await fetch('/api/checkout-session', {
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({ stripePriceId, productId, price }),
-    });
+    })
 
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Failed to create checkout session:", errorData);
+      const errorData = await response.json()
+      console.error('Failed to create checkout session:', errorData)
       alert(
         `เกิดข้อผิดพลาดในการเริ่มการชำระเงิน: ${
           errorData.error || response.statusText
         }`
-      );
-      return;
+      )
+      return
     }
 
-    const { url, error } = await response.json();
+    const { url, error } = await response.json()
 
     if (error) {
-      console.error("Stripe redirection error:", error);
-      alert(`เกิดข้อผิดพลาดในการเปิดหน้าชำระเงิน: ${error.message}`);
+      console.error('Stripe redirection error:', error)
+      alert(`เกิดข้อผิดพลาดในการเปิดหน้าชำระเงิน: ${error.message}`)
     }
 
-    redirect(url);
-  };
+    redirect(url)
+  }
 
   return (
     <div className="overflow-hidden rounded-lg bg-white shadow-md transition-shadow duration-300 hover:shadow-lg">
@@ -51,15 +52,15 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       </div>
 
       <div className="p-4">
-        <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-zinc-800">
+        <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-gray-800">
           {product.name}
         </h3>
 
         <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold text-zinc-900">
-            {new Intl.NumberFormat("th-TH", {
-              style: "currency",
-              currency: "THB",
+          <span className="text-2xl font-bold text-gray-900">
+            {new Intl.NumberFormat('th-TH', {
+              style: 'currency',
+              currency: 'THB',
             }).format(product.price / 100)}
           </span>
 
@@ -73,7 +74,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ProductCard;
+export default ProductCard
